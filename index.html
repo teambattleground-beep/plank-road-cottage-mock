@@ -3,283 +3,296 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MOCKUP — Plank Road Cottage</title>
+  <title>Preview — Plank Road Cottage</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,520;9..144,640&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --paper: #f6f1e8;
-      --ink: #1b1916;
-      --muted: #5c564c;
-      --moss: #24392b;
-      --clay: #8d4634;
-      --line: rgba(27, 25, 22, 0.12);
-      --card: #fffaf3;
+      --ivory: #f3efe7;
+      --ink: #1c1612;
+      --muted: #6d645c;
+      --walnut: #6e4632;
+      --line: rgba(28, 22, 18, 0.16);
+      --frame: #e7e0d4;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      background: var(--paper);
+      background: var(--ivory);
       color: var(--ink);
-      font-family: Outfit, "Segoe UI", sans-serif;
-      line-height: 1.5;
+      font-family: Jost, "Segoe UI", sans-serif;
+      font-weight: 400;
+      font-size: 17px;
+      line-height: 1.6;
     }
-    .banner {
+    .preview {
       position: sticky;
       top: 0;
-      z-index: 30;
-      background: #c45512;
-      color: white;
+      z-index: 5;
+      background: #1c1612;
+      color: #f3efe7;
       text-align: center;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
+      font-size: 11px;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
-      padding: 9px 14px;
+      padding: 8px 12px;
     }
-    a { color: inherit; }
-    .wrap { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(980px, calc(100% - 40px)); margin: 0 auto; }
     nav {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      padding: 18px 0;
+      align-items: baseline;
+      padding: 28px 0 8px;
+      gap: 16px;
     }
-    .brand { font-family: Fraunces, Georgia, serif; font-size: 20px; font-weight: 640; letter-spacing: -0.03em; text-decoration: none; }
-    .nav-links { display: none; gap: 22px; align-items: center; }
-    .nav-links a { text-decoration: none; font-size: 15px; }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+    .mark {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 22px;
+      letter-spacing: 0.04em;
+    }
+    .nav-links { display: none; gap: 28px; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; }
+    .nav-links button {
+      background: none;
       border: 0;
-      border-radius: 999px;
-      padding: 13px 18px;
-      font: 600 15px Outfit, sans-serif;
+      padding: 0;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      color: var(--walnut);
       cursor: pointer;
-      text-decoration: none;
     }
-    .btn-solid { background: var(--moss); color: #f7f3ec; }
-    .btn-line { background: transparent; border: 1px solid var(--line); color: var(--ink); }
-    .hero { padding: 8px 0 36px; }
-    .hero-card {
-      position: relative;
-      min-height: 68vh;
-      border-radius: 22px;
-      overflow: hidden;
-      background: #cbbba6;
-      display: grid;
-      align-items: end;
+    .hero { padding: 42px 0 18px; }
+    .place {
+      margin: 0 0 18px;
+      font-size: 12px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--walnut);
     }
-    .hero-card svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .hero-copy {
-      position: relative;
-      z-index: 1;
-      margin: 18px;
-      background: rgba(246, 241, 232, 0.94);
-      border-radius: 18px;
-      padding: 22px 20px 18px;
-    }
-    .kicker { margin: 0 0 8px; color: var(--clay); font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; }
     h1 {
-      margin: 0 0 10px;
-      font-family: Fraunces, Georgia, serif;
-      font-weight: 520;
-      font-size: clamp(42px, 8vw, 76px);
-      line-height: 0.92;
-      letter-spacing: -0.04em;
-    }
-    .lede { margin: 0 0 16px; color: var(--muted); font-size: 18px; max-width: 36ch; }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
-    .note {
-      display: none;
-      margin-top: 14px;
-      background: var(--moss);
-      color: #f7f3ec;
-      border-radius: 14px;
-      padding: 14px 16px;
-    }
-    .note.show { display: block; }
-    .photo-label {
-      position: absolute;
-      top: 16px;
-      left: 16px;
-      z-index: 1;
-      background: rgba(255, 250, 243, 0.92);
-      border-radius: 999px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    section { padding: 18px 0 42px; }
-    h2 {
-      font-family: Fraunces, Georgia, serif;
-      font-weight: 520;
-      font-size: clamp(32px, 5vw, 48px);
+      margin: 0;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-weight: 500;
+      font-size: clamp(56px, 12vw, 108px);
+      line-height: 0.86;
       letter-spacing: -0.03em;
-      margin: 0 0 12px;
     }
-    .grid-3, .gallery, .stay-grid { display: grid; gap: 12px; }
-    .pill {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 16px;
+    .rule { width: 72px; height: 1px; background: var(--ink); margin: 28px 0; border: 0; }
+    .lede {
+      max-width: 34ch;
+      margin: 0;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(26px, 4vw, 34px);
+      font-weight: 500;
+      line-height: 1.25;
     }
-    .pill b { display: block; font-family: Fraunces, Georgia, serif; font-size: 26px; font-weight: 520; }
-    .pill span { color: var(--muted); font-size: 15px; }
-    .shot {
-      position: relative;
-      min-height: 180px;
-      border-radius: 16px;
-      overflow: hidden;
-      background: #ddd2c3;
+    .hero-actions { display: flex; gap: 22px; align-items: center; margin-top: 28px; }
+    .text-btn {
+      background: none;
+      border: 0;
+      border-bottom: 1px solid var(--ink);
+      padding: 0 0 3px;
+      font: 500 13px Jost, sans-serif;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: var(--ink);
     }
-    .shot svg { width: 100%; height: 180px; display: block; }
-    .shot span {
-      position: absolute;
-      left: 12px;
-      bottom: 12px;
-      background: rgba(255,250,243,.92);
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .stay-grid { align-items: start; }
-    .prose p { color: var(--muted); margin: 0 0 12px; font-size: 18px; }
-    form { display: grid; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
-    label { font-size: 13px; font-weight: 600; }
-    input, textarea {
-      width: 100%;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px;
-      font: 16px Outfit, sans-serif;
-      background: white;
-    }
-    textarea { min-height: 100px; }
-    footer {
-      border-top: 1px solid var(--line);
-      padding: 22px 0 92px;
+    .quiet {
+      display: none;
+      margin-top: 18px;
+      max-width: 42ch;
       color: var(--muted);
-      font-size: 14px;
+      font-size: 15px;
     }
-    .sticky {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
+    .quiet.show { display: block; }
+    .plate {
+      margin: 48px 0 10px;
+      min-height: 46vh;
+      background:
+        linear-gradient(180deg, rgba(28,22,18,0.03), rgba(28,22,18,0.05)),
+        var(--frame);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 24px;
+    }
+    .plate span {
+      font-size: 12px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .facts {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-      background: rgba(246, 241, 232, 0.96);
+      gap: 0;
       border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      margin: 56px 0;
     }
-    @media (min-width: 860px) {
+    .facts div { padding: 18px 8px 16px 0; }
+    .facts b {
+      display: block;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 28px;
+      font-weight: 500;
+    }
+    .facts span { color: var(--muted); font-size: 14px; }
+    section { padding-bottom: 64px; }
+    h2 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-weight: 500;
+      font-size: clamp(36px, 6vw, 52px);
+      margin: 0 0 16px;
+      letter-spacing: -0.02em;
+    }
+    .measure { max-width: 62ch; }
+    .measure p { margin: 0 0 16px; color: #3c342e; }
+    .where { font-style: italic; font-family: "Cormorant Garamond", Georgia, serif; font-size: 26px; line-height: 1.35; margin: 0; }
+    .gallery { display: grid; gap: 18px; }
+    figure { margin: 0; }
+    .frame {
+      background: var(--frame);
+      min-height: 180px;
+    }
+    figcaption {
+      margin-top: 8px;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    form { max-width: 520px; display: grid; gap: 18px; }
+    label { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; }
+    input, textarea {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      padding: 8px 0 10px;
+      font: 17px Jost, sans-serif;
+      color: var(--ink);
+      border-radius: 0;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 22px 0 96px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .dock {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
+      background: rgba(243, 239, 231, 0.94);
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .dock button { background: none; border: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; color: var(--walnut); }
+    @media (min-width: 800px) {
+      .nav-links, .dock { display: none; }
       .nav-links { display: flex; }
-      .hero-card { min-height: 620px; }
-      .hero-copy { max-width: 520px; margin: 28px; padding: 28px; }
-      .grid-3 { grid-template-columns: repeat(3, 1fr); }
-      .gallery { grid-template-columns: 1.4fr 1fr 1fr; }
-      .gallery .shot:first-child { grid-row: span 2; min-height: 372px; }
-      .gallery .shot:first-child svg { height: 100%; min-height: 372px; }
-      .stay-grid { grid-template-columns: 1.1fr 0.9fr; gap: 28px; }
-      .sticky { display: none; }
-      footer { padding-bottom: 36px; }
+      .facts { grid-template-columns: repeat(4, 1fr); }
+      .gallery { grid-template-columns: 1.3fr 1fr; }
+      .gallery figure:first-child { grid-row: span 2; }
+      .gallery figure:first-child .frame { min-height: 420px; }
+      footer { padding-bottom: 28px; }
     }
   </style>
 </head>
 <body>
-  <div class="banner">Mockup — not live. Her photos and booking link are not in yet.</div>
+  <div class="preview">Preview · not the live site</div>
   <header class="wrap">
     <nav>
-      <a class="brand" href="#top">Plank Road Cottage</a>
+      <a class="mark" href="#top">Plank Road Cottage</a>
       <div class="nav-links">
         <a href="#house">The house</a>
-        <a href="#photos">Photos</a>
-        <a href="#ask">Ask</a>
-        <button class="btn btn-solid" type="button" data-book>Book</button>
+        <a href="#photos">Photographs</a>
+        <a href="#ask">Inquire</a>
+        <button type="button" data-book>Reserve</button>
       </div>
     </nav>
     <div class="hero" id="top">
-      <div class="hero-card">
-        <span class="photo-label">Photo coming</span>
-        <svg viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <rect width="1200" height="720" fill="#c9b79a"/>
-          <rect y="430" width="1200" height="290" fill="#6d8a5e"/>
-          <rect x="180" y="250" width="460" height="250" fill="#f4efe6"/>
-          <polygon points="150,250 410,90 670,250" fill="#8d4634"/>
-          <rect x="360" y="360" width="78" height="140" fill="#24392b"/>
-          <rect x="230" y="300" width="70" height="52" fill="#d5e2ea"/>
-          <rect x="500" y="300" width="70" height="52" fill="#d5e2ea"/>
-          <rect x="760" y="390" width="280" height="14" fill="#efe2cf"/>
-        </svg>
-        <div class="hero-copy">
-          <p class="kicker">Cottage rental</p>
-          <h1>Plank Road Cottage</h1>
-          <p class="lede">Sleeps 6. Three bedrooms, one bath, and a fenced yard for the dogs. Half a mile from downtown Farmville.</p>
-          <div class="actions">
-            <button class="btn btn-solid" type="button" data-book>Book a stay</button>
-            <a class="btn btn-line" href="#ask">Ask a question</a>
-          </div>
-          <div class="note" id="book-note">The booking link is not in yet. This page does not take a reservation and does not book on Airbnb.</div>
-        </div>
+      <p class="place">Farmville, Virginia</p>
+      <h1>Plank Road<br>Cottage</h1>
+      <hr class="rule">
+      <p class="lede">A house for six, half a mile from downtown, with a fenced yard for the dogs.</p>
+      <div class="hero-actions">
+        <button class="text-btn" type="button" data-book>Reserve</button>
+        <a class="text-btn" href="#ask">Inquire</a>
       </div>
+      <p class="quiet" id="book-note">Reservations are not open on this preview. When her booking link arrives, it will sit here. This page does not book on Airbnb.</p>
     </div>
+    <div class="plate"><span>Photograph to come</span></div>
   </header>
   <main class="wrap">
-    <section>
-      <div class="grid-3">
-        <article class="pill"><b>Sleeps 6</b><span>Three bedrooms, one bath. The third bedroom has a bunk bed.</span></article>
-        <article class="pill"><b>Fenced yard</b><span>Room for the pups.</span></article>
-        <article class="pill"><b>Walkable</b><span>One block from Green Front Furniture and the High Bridge Trail.</span></article>
-      </div>
-    </section>
-    <section class="stay-grid" id="house">
-      <div class="prose">
+    <div class="facts">
+      <div><b>6</b><span>Guests</span></div>
+      <div><b>3</b><span>Bedrooms, one with a bunk</span></div>
+      <div><b>1</b><span>Bath</span></div>
+      <div><b>Yard</b><span>Fenced, for the dogs</span></div>
+    </div>
+    <section id="house">
+      <div class="measure">
         <h2>The house</h2>
-        <p>Plank Road Cottage sleeps 6. It has three bedrooms and one bath. One bedroom has a bunk bed. Dogs are welcome, and the backyard is fenced.</p>
-        <p>It sits half a mile from downtown Farmville and Longwood, and one block from Green Front Furniture and the High Bridge Trail.</p>
-        <p>This is a mock of the guest site. Her photos and the booking link are not in yet. Nothing else has been filled in.</p>
+        <p>Plank Road Cottage sleeps six. There are three bedrooms and one bath, with a bunk in the third room, so a family can stay together instead of splitting across two places.</p>
+        <p>The backyard is fenced. The dogs can be outside without someone standing over them.</p>
+        <p class="where">Half a mile from downtown Farmville and Longwood. One block from Green Front Furniture and the High Bridge Trail.</p>
       </div>
-      <form id="ask" action="#">
-        <h2 style="font-size:32px">Ask about a stay</h2>
-        <label for="who">Name</label>
-        <input id="who" name="who" placeholder="Your name">
-        <label for="when">Dates</label>
-        <input id="when" name="when" placeholder="When you hope to come">
-        <label for="what">Question</label>
-        <textarea id="what" name="what" placeholder="Pets, the bunk room, or anything else"></textarea>
-        <button class="btn btn-solid" type="submit">Send a note</button>
-        <div class="note" id="ask-note">Not sent. This is a mock. A live note will go to her, not into Airbnb.</div>
-      </form>
     </section>
     <section id="photos">
-      <h2>Photos</h2>
+      <h2>Photographs</h2>
       <div class="gallery">
-        <div class="shot"><svg viewBox="0 0 400 280" aria-hidden="true"><rect width="400" height="280" fill="#cbbba4"/><rect y="170" width="400" height="110" fill="#739063"/></svg><span>Front — photo coming</span></div>
-        <div class="shot"><svg viewBox="0 0 400 180" aria-hidden="true"><rect width="400" height="180" fill="#e4d8c8"/></svg><span>Bedroom — photo coming</span></div>
-        <div class="shot"><svg viewBox="0 0 400 180" aria-hidden="true"><rect width="400" height="180" fill="#d7c3ae"/></svg><span>Bunk room — photo coming</span></div>
-        <div class="shot"><svg viewBox="0 0 400 180" aria-hidden="true"><rect width="400" height="180" fill="#b7c7a6"/></svg><span>Yard — photo coming</span></div>
+        <figure><div class="frame"></div><figcaption>The front</figcaption></figure>
+        <figure><div class="frame"></div><figcaption>A bedroom</figcaption></figure>
+        <figure><div class="frame"></div><figcaption>The bunk room</figcaption></figure>
+        <figure><div class="frame" style="min-height:140px"></div><figcaption>The yard</figcaption></figure>
       </div>
+    </section>
+    <section>
+      <h2>Inquire</h2>
+      <form id="ask">
+        <label for="who">Name</label>
+        <input id="who" name="who" autocomplete="name">
+        <label for="when">Dates</label>
+        <input id="when" name="when">
+        <label for="what">Note</label>
+        <textarea id="what" name="what"></textarea>
+        <button class="text-btn" type="submit">Send</button>
+        <p class="quiet" id="ask-note">Not sent. This preview does not deliver a message.</p>
+      </form>
     </section>
   </main>
   <footer class="wrap">
-    <div>Plank Road Cottage · Baedra Properties LLC</div>
-    <div>Mockup only. Not plankroadcottage.com yet.</div>
+    <div>Plank Road Cottage</div>
+    <div>Baedra Properties LLC</div>
   </footer>
-  <div class="sticky">
-    <a class="btn btn-line" href="#ask">Ask</a>
-    <button class="btn btn-solid" type="button" data-book>Book</button>
+  <div class="dock">
+    <a href="#ask">Inquire</a>
+    <button type="button" data-book>Reserve</button>
   </div>
   <script>
     const bookNote = document.getElementById("book-note");
-    document.querySelectorAll("[data-book]").forEach((button) => {
-      button.addEventListener("click", () => {
+    document.querySelectorAll("[data-book]").forEach((el) => {
+      el.addEventListener("click", () => {
         bookNote.classList.add("show");
-        bookNote.scrollIntoView({ behavior: "smooth", block: "center" });
+        bookNote.scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
     });
     document.getElementById("ask").addEventListener("submit", (event) => {
