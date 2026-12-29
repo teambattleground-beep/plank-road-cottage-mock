@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MOCKUP — Plank Road Cottage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,520;9..144,640&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f6f1e8;
+      --ink: #1b1916;
+      --muted: #5c564c;
+      --moss: #24392b;
+      --clay: #8d4634;
+      --line: rgba(27, 25, 22, 0.12);
+      --card: #fffaf3;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Outfit, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    .banner {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: #c45512;
+      color: white;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 9px 14px;
+    }
+    a { color: inherit; }
+    .wrap { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 0;
+    }
+    .brand { font-family: Fraunces, Georgia, serif; font-size: 20px; font-weight: 640; letter-spacing: -0.03em; text-decoration: none; }
+    .nav-links { display: none; gap: 22px; align-items: center; }
+    .nav-links a { text-decoration: none; font-size: 15px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 18px;
+      font: 600 15px Outfit, sans-serif;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-solid { background: var(--moss); color: #f7f3ec; }
+    .btn-line { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+    .hero { padding: 8px 0 36px; }
+    .hero-card {
+      position: relative;
+      min-height: 68vh;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #cbbba6;
+      display: grid;
+      align-items: end;
+    }
+    .hero-card svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .hero-copy {
+      position: relative;
+      z-index: 1;
+      margin: 18px;
+      background: rgba(246, 241, 232, 0.94);
+      border-radius: 18px;
+      padding: 22px 20px 18px;
+    }
+    .kicker { margin: 0 0 8px; color: var(--clay); font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; }
+    h1 {
+      margin: 0 0 10px;
+      font-family: Fraunces, Georgia, serif;
+      font-weight: 520;
+      font-size: clamp(42px, 8vw, 76px);
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+    }
+    .lede { margin: 0 0 16px; color: var(--muted); font-size: 18px; max-width: 36ch; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .note {
+      display: none;
+      margin-top: 14px;
+      background: var(--moss);
+      color: #f7f3ec;
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .note.show { display: block; }
+    .photo-label {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 1;
+      background: rgba(255, 250, 243, 0.92);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    section { padding: 18px 0 42px; }
+    h2 {
+      font-family: Fraunces, Georgia, serif;
+      font-weight: 520;
+      font-size: clamp(32px, 5vw, 48px);
+      letter-spacing: -0.03em;
+      margin: 0 0 12px;
+    }
+    .grid-3, .gallery, .stay-grid { display: grid; gap: 12px; }
+    .pill {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .pill b { display: block; font-family: Fraunces, Georgia, serif; font-size: 26px; font-weight: 520; }
+    .pill span { color: var(--muted); font-size: 15px; }
+    .shot {
+      position: relative;
+      min-height: 180px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #ddd2c3;
+    }
+    .shot svg { width: 100%; height: 180px; display: block; }
+    .shot span {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      background: rgba(255,250,243,.92);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .stay-grid { align-items: start; }
+    .prose p { color: var(--muted); margin: 0 0 12px; font-size: 18px; }
+    form { display: grid; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+    label { font-size: 13px; font-weight: 600; }
+    input, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      font: 16px Outfit, sans-serif;
+      background: white;
+    }
+    textarea { min-height: 100px; }
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 22px 0 92px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .sticky {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(246, 241, 232, 0.96);
+      border-top: 1px solid var(--line);
+    }
+    @media (min-width: 860px) {
+      .nav-links { display: flex; }
+      .hero-card { min-height: 620px; }
+      .hero-copy { max-width: 520px; margin: 28px; padding: 28px; }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .gallery { grid-template-columns: 1.4fr 1fr 1fr; }
+      .gallery .shot:first-child { grid-row: span 2; min-height: 372px; }
+      .gallery .shot:first-child svg { height: 100%; min-height: 372px; }
+      .stay-grid { grid-template-columns: 1.1fr 0.9fr; gap: 28px; }
+      .sticky { display: none; }
+      footer { padding-bottom: 36px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="banner">Mockup — not live. Her photos and booking link are not in yet.</div>
+  <header class="wrap">
+    <nav>
+      <a class="brand" href="#top">Plank Road Cottage</a>
+      <div class="nav-links">
+        <a href="#house">The house</a>
+        <a href="#photos">Photos</a>
+        <a href="#ask">Ask</a>
+        <button class="btn btn-solid" type="button" data-book>Book</button>
+      </div>
+    </nav>
+    <div class="hero" id="top">
+      <div class="hero-card">
+        <span class="photo-label">Photo coming</span>
+        <svg viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="1200" height="720" fill="#c9b79a"/>
+          <rect y="430" width="1200" height="290" fill="#6d8a5e"/>
+          <rect x="180" y="250" width="460" height="250" fill="#f4efe6"/>
+          <polygon points="150,250 410,90 670,250" fill="#8d4634"/>
+          <rect x="360" y="360" width="78" height="140" fill="#24392b"/>
+          <rect x="230" y="300" width="70" height="52" fill="#d5e2ea"/>
+          <rect x="500" y="300" width="70" height="52" fill="#d5e2ea"/>
+          <rect x="760" y="390" width="280" height="14" fill="#efe2cf"/>
+        </svg>
+        <div class="hero-copy">
+          <p class="kicker">Cottage rental</p>
+          <h1>Plank Road Cottage</h1>
+          <p class="lede">Three bedrooms, one bath, a fenced backyard, and room for the dog.</p>
+          <div class="actions">
+            <button class="btn btn-solid" type="button" data-book>Book a stay</button>
+            <a class="btn btn-line" href="#ask">Ask a question</a>
+          </div>
+          <div class="note" id="book-note">The booking link is not in yet. This page does not take a reservation and does not book on Airbnb.</div>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section>
+      <div class="grid-3">
+        <article class="pill"><b>3 bedrooms</b><span>The third bedroom has a bunk bed.</span></article>
+        <article class="pill"><b>1 bath</b><span>One bathroom for the house.</span></article>
+        <article class="pill"><b>Pets welcome</b><span>The backyard is fenced.</span></article>
+      </div>
+    </section>
+    <section class="stay-grid" id="house">
+      <div class="prose">
+        <h2>The house</h2>
+        <p>Plank Road Cottage is a three-bedroom, one-bath rental. One bedroom has a bunk bed. Dogs are welcome, and the backyard is fenced.</p>
+        <p>This is a mock of the guest site. The town, the other two bedrooms, pet rules, and the booking link will go here when she sends them. Nothing else has been filled in.</p>
+      </div>
+      <form id="ask" action="#">
+        <h2 style="font-size:32px">Ask about a stay</h2>
+        <label for="who">Name</label>
+        <input id="who" name="who" placeholder="Your name">
+        <label for="when">Dates</label>
+        <input id="when" name="when" placeholder="When you hope to come">
+        <label for="what">Question</label>
+        <textarea id="what" name="what" placeholder="Pets, the bunk room, or anything else"></textarea>
+        <button class="btn btn-solid" type="submit">Send a note</button>
+        <div class="note" id="ask-note">Not sent. This is a mock. A live note will go to her, not into Airbnb.</div>
+      </form>
+    </section>
+    <section id="photos">
+      <h2>Photos</h2>
+      <div class="gallery">
+        <div class="shot"><svg viewBox="0 0 400 280" aria-hidden="true"><rect width="400" height="280" fill="#cbbba4"/><rect y="170" width="400" height="110" fill="#739063"/></svg><span>Front — photo coming</span></div>
+        <div class="shot"><svg viewBox="0 0 400 180" aria-hidden="true"><rect width="400" height="180" fill="#e4d8c8"/></svg><span>Bedroom — photo coming</span></div>
+        <div class="shot"><svg viewBox="0 0 400 180" aria-hidden="true"><rect width="400" height="180" fill="#d7c3ae"/></svg><span>Bunk room — photo coming</span></div>
+        <div class="shot"><svg viewBox="0 0 400 180" aria-hidden="true"><rect width="400" height="180" fill="#b7c7a6"/></svg><span>Yard — photo coming</span></div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <div>Plank Road Cottage · Baedra Properties LLC</div>
+    <div>Mockup only. Not plankroadcottage.com yet.</div>
+  </footer>
+  <div class="sticky">
+    <a class="btn btn-line" href="#ask">Ask</a>
+    <button class="btn btn-solid" type="button" data-book>Book</button>
+  </div>
+  <script>
+    const bookNote = document.getElementById("book-note");
+    document.querySelectorAll("[data-book]").forEach((button) => {
+      button.addEventListener("click", () => {
+        bookNote.classList.add("show");
+        bookNote.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    });
+    document.getElementById("ask").addEventListener("submit", (event) => {
+      event.preventDefault();
+      document.getElementById("ask-note").classList.add("show");
+    });
+  </script>
+</body>
+</html>
