@@ -3,63 +3,133 @@
   var CLIENT = "plank-road-cottage";
   var history = [];
   var sessionId = null;
-  var open = false;
+  var isOpen = false;
+  var busy = false;
 
   var style = document.createElement("style");
   style.textContent = [
-    ".prc-chat-btn{position:fixed;right:18px;bottom:74px;z-index:40;border:0;background:#1c1612;color:#f3efe7;border-radius:999px;padding:12px 16px;font:500 12px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}",
-    "@media(min-width:800px){.prc-chat-btn{bottom:22px}}",
-    ".prc-chat{position:fixed;right:16px;bottom:124px;z-index:41;width:min(380px,calc(100vw - 24px));height:min(520px,70vh);background:#fffaf3;border:1px solid rgba(28,22,18,.16);display:none;flex-direction:column}",
+    ".prc-chat-btn{display:none;position:fixed;right:24px;bottom:24px;z-index:45;align-items:center;gap:10px;border:1px solid #2f4739;background:#2f4739;color:#f5f1e8;border-radius:999px;padding:13px 20px;font:500 12px Jost,-apple-system,sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;box-shadow:0 10px 28px rgba(28,22,18,.18);transition:background .15s ease,transform .15s ease}",
+    ".prc-chat-btn:hover{background:#1c1612;border-color:#1c1612;transform:translateY(-1px)}",
+    ".prc-chat-btn__dot{width:7px;height:7px;border-radius:50%;background:#c8decb}",
+    "@media(min-width:840px){.prc-chat-btn{display:inline-flex}}",
+
+    ".prc-chat{position:fixed;inset:0;z-index:60;width:100%;height:100dvh;background:#fbf9f4;display:none;flex-direction:column;font-variant-numeric:lining-nums}",
     ".prc-chat.open{display:flex}",
-    ".prc-chat header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid rgba(28,22,18,.12);font:500 14px 'Cormorant Garamond',Georgia,serif}",
-    ".prc-chat header button{border:0;background:none;cursor:pointer;font:12px Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase}",
-    ".prc-log{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}",
-    ".prc-msg{max-width:85%;font:15px Jost,sans-serif;line-height:1.45}",
-    ".prc-msg.user{align-self:flex-end;color:#1c1612}",
-    ".prc-msg.bot{align-self:flex-start;color:#3c342e}",
-    ".prc-form{display:flex;gap:8px;padding:10px;border-top:1px solid rgba(28,22,18,.12)}",
-    ".prc-form input{flex:1;border:0;border-bottom:1px solid rgba(28,22,18,.2);background:transparent;font:16px Jost,sans-serif;padding:8px 0}",
-    ".prc-form button{border:0;background:none;border-bottom:1px solid #1c1612;font:500 12px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}"
+    "@media(min-width:640px){.prc-chat{inset:auto 24px 82px auto;width:400px;height:min(560px,calc(100vh - 110px));border:1px solid rgba(28,22,18,.18);border-radius:4px;box-shadow:0 18px 48px rgba(28,22,18,.16)}}",
+
+    ".prc-chat__head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;border-bottom:1px solid rgba(28,22,18,.12);background:#f5f1e8}",
+    "@media(min-width:640px){.prc-chat__head{padding:14px 16px}}",
+    ".prc-chat__title{display:flex;flex-direction:column;gap:2px}",
+    ".prc-chat__title b{font:500 20px 'Cormorant Garamond',Georgia,serif;color:#1c1612;line-height:1.1}",
+    ".prc-chat__title span{font:400 11px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6c635b}",
+    ".prc-chat__close{min-width:44px;min-height:44px;border:0;background:none;color:#1c1612;cursor:pointer;font:500 11px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;text-align:right}",
+
+    ".prc-log{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;display:flex;flex-direction:column;gap:12px}",
+    ".prc-msg{margin:0;max-width:86%;padding:10px 13px;border-radius:4px;font:400 15px/1.5 Jost,-apple-system,sans-serif;white-space:pre-wrap;word-wrap:break-word}",
+    ".prc-msg.bot{align-self:flex-start;background:#f0eadf;color:#1c1612;border:1px solid rgba(28,22,18,.08)}",
+    ".prc-msg.user{align-self:flex-end;background:#1c1612;color:#f5f1e8}",
+
+    ".prc-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 10px}",
+    ".prc-chips[hidden]{display:none !important}",
+    ".prc-chip{min-height:36px;padding:6px 12px;border:1px solid rgba(28,22,18,.2);border-radius:999px;background:#f5f1e8;color:#1c1612;font:400 13px Jost,sans-serif;cursor:pointer}",
+    ".prc-chip:hover{border-color:#2f4739;color:#2f4739}",
+
+    ".prc-form{display:flex;align-items:flex-end;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid rgba(28,22,18,.12);background:#f5f1e8}",
+    "@media(min-width:640px){.prc-form{padding:12px 14px}}",
+    ".prc-form textarea{flex:1;min-height:44px;max-height:112px;resize:none;border:1px solid rgba(28,22,18,.2);border-radius:3px;background:#fbf9f4;color:#1c1612;font:400 16px/1.38 Jost,-apple-system,sans-serif;padding:10px 12px}",
+    ".prc-form button{min-height:44px;padding:0 16px;border:1px solid #2f4739;border-radius:3px;background:#2f4739;color:#f5f1e8;font:500 11px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;flex:0 0 auto}",
+    ".prc-form button:disabled{opacity:.55;cursor:default}"
   ].join("");
   document.head.appendChild(style);
 
   var btn = document.createElement("button");
   btn.className = "prc-chat-btn";
   btn.type = "button";
-  btn.textContent = "Ask";
+  btn.setAttribute("aria-label", "Open Plank Road Cottage chat desk");
+  btn.innerHTML = '<span class="prc-chat-btn__dot" aria-hidden="true"></span><span>Ask the Desk</span>';
+
   var panel = document.createElement("section");
   panel.className = "prc-chat";
-  panel.innerHTML = '<header><span>Plank Road Cottage</span><button type="button" data-close>Close</button></header><div class="prc-log" id="prc-log"></div><form class="prc-form"><input name="q" autocomplete="off" placeholder="Ask about the house" aria-label="Message"><button type="submit">Send</button></form>';
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-label", "Plank Road Cottage desk");
+  panel.innerHTML =
+    '<header class="prc-chat__head">' +
+      '<div class="prc-chat__title"><b>Plank Road Cottage</b><span>House Questions · Cottage Desk</span></div>' +
+      '<button class="prc-chat__close" type="button" data-close aria-label="Close chat">Close</button>' +
+    '</header>' +
+    '<div class="prc-log" id="prc-log" aria-live="polite"></div>' +
+    '<div class="prc-chips" id="prc-chips">' +
+      '<button class="prc-chip" type="button" data-q="What are the pet rules and fees?">Pet rules</button>' +
+      '<button class="prc-chip" type="button" data-q="What are the seasonal nightly rates?">Nightly rates</button>' +
+      '<button class="prc-chip" type="button" data-q="Where do I park and when is check-in?">Check-in &amp; parking</button>' +
+      '<button class="prc-chip" type="button" data-q="What is included in the house?">What’s included</button>' +
+    '</div>' +
+    '<form class="prc-form">' +
+      '<textarea name="q" rows="1" autocomplete="off" placeholder="Ask about the house, pets, or rates" aria-label="Message"></textarea>' +
+      '<button type="submit">Send</button>' +
+    '</form>';
+
   document.body.appendChild(panel);
   document.body.appendChild(btn);
 
   var log = panel.querySelector("#prc-log");
+  var chips = panel.querySelector("#prc-chips");
+  var form = panel.querySelector("form");
+  var input = panel.querySelector("textarea");
+  var submitBtn = form.querySelector("button");
+
+  function autoSize() {
+    input.style.height = "auto";
+    input.style.height = Math.min(112, Math.max(44, input.scrollHeight)) + "px";
+  }
+  input.addEventListener("input", autoSize);
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage(input.value);
+    }
+  });
+
   function add(role, text) {
     var p = document.createElement("p");
     p.className = "prc-msg " + role;
     p.textContent = text;
     log.appendChild(p);
     log.scrollTop = log.scrollHeight;
+    return p;
   }
-  function setOpen(next) {
-    open = next;
-    panel.classList.toggle("open", open);
-    if (open && !log.childElementCount) {
-      add("bot", "Ask about the house, the pets, or a stay. I cannot confirm a booking.");
+
+  function setOpen(next, prefill) {
+    isOpen = !!next;
+    panel.classList.toggle("open", isOpen);
+    document.body.style.overflow = (isOpen && window.innerWidth < 640) ? "hidden" : "";
+    if (isOpen && !log.childElementCount) {
+      add("bot", "Welcome to Plank Road Cottage. Ask about the house, seasonal rates, parking, or pets. Direct bookings are confirmed by Baedra.");
+    }
+    if (isOpen && prefill) {
+      input.value = prefill;
+      autoSize();
+    }
+    if (isOpen) {
+      setTimeout(function () { autoSize(); input.focus(); }, 60);
     }
   }
-  btn.addEventListener("click", function () { setOpen(!open); });
-  panel.querySelector("[data-close]").addEventListener("click", function () { setOpen(false); });
-  panel.querySelector("form").addEventListener("submit", function (event) {
-    event.preventDefault();
-    var input = panel.querySelector("input");
-    var text = (input.value || "").trim();
-    if (!text) return;
+
+  function sendMessage(text) {
+    text = (text || "").trim();
+    if (!text || busy) return;
+    busy = true;
+    submitBtn.disabled = true;
+    chips.hidden = true;
     input.value = "";
+    autoSize();
     add("user", text);
     history.push({ role: "user", content: text });
-    add("bot", "One moment.");
-    var pending = log.lastChild;
+    var pending = add("bot", "Checking the house guide…");
+    var slowTimer = setTimeout(function () {
+      if (busy) pending.textContent = "Waking up the cottage desk—first reply can take a moment…";
+    }, 4500);
+
     fetch(API, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -69,15 +139,45 @@
         session_id: sessionId,
         client_id: CLIENT
       })
-    }).then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); })
+    })
+      .then(function (r) {
+        return r.json().then(function (data) { return { ok: r.ok, data: data }; });
+      })
       .then(function (res) {
-        var reply = (res.data && res.data.reply) || "I could not reach the desk. Please try again in a moment.";
+        var reply = (res.data && res.data.reply) || "I could not reach the desk just now. Please try once more.";
         pending.textContent = reply;
         if (res.data && res.data.session_id) sessionId = res.data.session_id;
         history.push({ role: "assistant", content: reply });
       })
       .catch(function () {
-        pending.textContent = "The desk is waking up. Please try once more.";
+        pending.textContent = "The desk is waking up. Please try sending your question again.";
+      })
+      .finally(function () {
+        clearTimeout(slowTimer);
+        busy = false;
+        submitBtn.disabled = false;
+        log.scrollTop = log.scrollHeight;
       });
+  }
+
+  btn.addEventListener("click", function () { setOpen(!isOpen); });
+  panel.querySelector("[data-close]").addEventListener("click", function () { setOpen(false); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && isOpen) setOpen(false);
   });
+  chips.querySelectorAll("[data-q]").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      sendMessage(chip.getAttribute("data-q"));
+    });
+  });
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    sendMessage(input.value);
+  });
+
+  window.CottageChat = {
+    open: function (prefill) { setOpen(true, prefill || ""); },
+    close: function () { setOpen(false); },
+    toggle: function () { setOpen(!isOpen); }
+  };
 })();
