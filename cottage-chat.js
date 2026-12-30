@@ -22,6 +22,9 @@
     ".prc-chat__title{display:flex;flex-direction:column;gap:2px}",
     ".prc-chat__title b{font:500 20px 'Cormorant Garamond',Georgia,serif;color:#1c1612;line-height:1.1}",
     ".prc-chat__title span{font:400 11px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6c635b}",
+    ".prc-chat__actions{display:flex;align-items:center;gap:6px}",
+    ".prc-chat__call{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;border:1px solid rgba(47,71,57,.4);border-radius:999px;color:#2f4739;text-decoration:none;font:500 11px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase}",
+    ".prc-chat__call:hover{background:#2f4739;color:#f5f1e8}",
     ".prc-chat__close{min-width:44px;min-height:44px;border:0;background:none;color:#1c1612;cursor:pointer;font:500 11px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;text-align:right}",
 
     ".prc-log{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;display:flex;flex-direction:column;gap:12px}",
@@ -55,7 +58,10 @@
   panel.innerHTML =
     '<header class="prc-chat__head">' +
       '<div class="prc-chat__title"><b>Plank Road Cottage</b><span>House Questions · Cottage Desk</span></div>' +
-      '<button class="prc-chat__close" type="button" data-close aria-label="Close chat">Close</button>' +
+      '<div class="prc-chat__actions">' +
+        '<a class="prc-chat__call" href="tel:+14344488215" aria-label="Call Plank Road Cottage at 434-448-8215">Call</a>' +
+        '<button class="prc-chat__close" type="button" data-close aria-label="Close chat">Close</button>' +
+      '</div>' +
     '</header>' +
     '<div class="prc-log" id="prc-log" aria-live="polite"></div>' +
     '<div class="prc-chips" id="prc-chips">' +
