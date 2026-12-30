@@ -60,7 +60,7 @@
     '<div class="prc-log" id="prc-log" aria-live="polite"></div>' +
     '<div class="prc-chips" id="prc-chips">' +
       '<button class="prc-chip" type="button" data-q="What are the pet rules and fees?">Pet rules</button>' +
-      '<button class="prc-chip" type="button" data-q="What are the seasonal nightly rates?">Nightly rates</button>' +
+      '<button class="prc-chip" type="button" data-q="What is the current nightly rate?">Current rate</button>' +
       '<button class="prc-chip" type="button" data-q="Where do I park and when is check-in?">Check-in &amp; parking</button>' +
       '<button class="prc-chip" type="button" data-q="What is included in the house?">What’s included</button>' +
     '</div>' +
@@ -104,7 +104,7 @@
     panel.classList.toggle("open", isOpen);
     document.body.style.overflow = (isOpen && window.innerWidth < 640) ? "hidden" : "";
     if (isOpen && !log.childElementCount) {
-      add("bot", "Welcome to Plank Road Cottage. Ask about the house, seasonal rates, parking, or pets. Direct bookings are confirmed by Baedra.");
+      add("bot", "Welcome to Plank Road Cottage. Ask about the house, current rates, parking, or pets—or use Inquire on the page to send your dates. Direct bookings are confirmed by Baedra.");
     }
     if (isOpen && prefill) {
       input.value = prefill;
