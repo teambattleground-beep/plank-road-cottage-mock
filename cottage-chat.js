@@ -1,5 +1,6 @@
 (function () {
   var API = "https://naka-chat-api.onrender.com/chat";
+  var CHECKOUT_API = "https://naka-chat-api.onrender.com/checkout";
   var CLIENT = "plank-road-cottage";
   var history = [];
   var sessionId = null;
@@ -41,7 +42,13 @@
     "@media(min-width:640px){.prc-form{padding:12px 14px}}",
     ".prc-form textarea{flex:1;min-height:44px;max-height:112px;resize:none;border:1px solid rgba(28,22,18,.2);border-radius:3px;background:#fbf9f4;color:#1c1612;font:400 16px/1.38 Jost,-apple-system,sans-serif;padding:10px 12px}",
     ".prc-form button{min-height:44px;padding:0 16px;border:1px solid #2f4739;border-radius:3px;background:#2f4739;color:#f5f1e8;font:500 11px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;flex:0 0 auto}",
-    ".prc-form button:disabled{opacity:.55;cursor:default}"
+    ".prc-form button:disabled{opacity:.55;cursor:default}",
+    ".prc-book{align-self:flex-start;width:100%;max-width:92%;padding:12px 13px;border:1px solid rgba(47,71,57,.35);border-radius:4px;background:#f5f1e8;display:grid;gap:8px;font:400 14px/1.4 Jost,-apple-system,sans-serif;color:#1c1612}",
+    ".prc-book__title{font:500 13px Jost,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#2f4739}",
+    ".prc-book input{width:100%;min-height:40px;padding:8px 10px;border:1px solid rgba(28,22,18,.22);border-radius:3px;background:#fbf9f4;color:#1c1612;font:400 15px Jost,sans-serif}",
+    ".prc-book__btn{min-height:42px;padding:0 14px;border:1px solid #2f4739;border-radius:3px;background:#2f4739;color:#f5f1e8;font:500 11px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}",
+    ".prc-book__btn:disabled{opacity:.55;cursor:default}",
+    ".prc-book__err{font-size:13px;color:#8a2c24}"
   ].join("");
   document.head.appendChild(style);
 
@@ -110,7 +117,7 @@
     panel.classList.toggle("open", isOpen);
     document.body.style.overflow = (isOpen && window.innerWidth < 640) ? "hidden" : "";
     if (isOpen && !log.childElementCount) {
-      add("bot", "Welcome to Plank Road Cottage. Ask about the house, current rates, parking, or pets—or use Inquire on the page to send your dates. Direct bookings are confirmed by Baedra.");
+      add("bot", "Welcome to Plank Road Cottage. Ask about open dates, current rates, parking, or pets—you can check availability and book directly here or on the calendar below.");
     }
     if (isOpen && prefill) {
       input.value = prefill;
@@ -118,6 +125,80 @@
     }
     if (isOpen) {
       setTimeout(function () { autoSize(); input.focus(); }, 60);
+    }
+  }
+
+  function appendBookCard(checkin, checkout, guests, hasPet) {
+    var card = document.createElement("form");
+    card.className = "prc-book";
+    card.innerHTML =
+      '<div class="prc-book__title">Reserve ' + checkin + ' to ' + checkout + '</div>' +
+      '<div>' + guests + (guests === 1 ? ' guest' : ' guests') + (hasPet ? ' · Pet (+$25 + $50 refundable deposit)' : ' · No pets') + '</div>' +
+      '<input type="text" name="name" placeholder="Your full name" autocomplete="name" required>' +
+      '<input type="email" name="email" placeholder="Your email for receipt" autocomplete="email" required>' +
+      '<div class="prc-book__err" hidden></div>' +
+      '<button class="prc-book__btn" type="submit">Pay &amp; Reserve via Stripe</button>';
+    var errEl = card.querySelector(".prc-book__err");
+    var payBtn = card.querySelector(".prc-book__btn");
+    card.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var gName = (card.elements.name.value || "").trim();
+      var gEmail = (card.elements.email.value || "").trim();
+      if (!gName || !gEmail || gEmail.indexOf("@") === -1) {
+        errEl.textContent = "Please enter your name and email address.";
+        errEl.hidden = false;
+        return;
+      }
+      errEl.hidden = true;
+      payBtn.disabled = true;
+      payBtn.textContent = "Opening Stripe Checkout…";
+      fetch(CHECKOUT_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          client_id: CLIENT,
+          name: gName,
+          email: gEmail,
+          checkin: checkin,
+          checkout: checkout,
+          guests: guests,
+          has_pet: !!hasPet,
+          pet_count: hasPet ? 1 : 0,
+          source: "chat"
+        })
+      })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            return { ok: r.ok && d && d.ok && d.checkout_url, data: d };
+          });
+        })
+        .then(function (res) {
+          if (!res.ok) {
+            errEl.textContent = (res.data && res.data.detail) || "Could not start checkout just now. Try the calendar on the page.";
+            errEl.hidden = false;
+            payBtn.disabled = false;
+            payBtn.textContent = "Pay & Reserve via Stripe";
+            return;
+          }
+          window.location.href = res.data.checkout_url;
+        })
+        .catch(function () {
+          errEl.textContent = "Temporary connection issue—please tap Pay & Reserve once more.";
+          errEl.hidden = false;
+          payBtn.disabled = false;
+          payBtn.textContent = "Pay & Reserve via Stripe";
+        });
+    });
+    log.appendChild(card);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function renderBotReply(pendingEl, rawReply) {
+    var m = rawReply.match(/\[BOOK:(\d{4}-\d{2}-\d{2}):(\d{4}-\d{2}-\d{2}):(\d+):([01])\]/);
+    var clean = rawReply.replace(/\s*\[BOOK:[^\]]+\]\s*/g, "").trim();
+    pendingEl.textContent = clean || rawReply;
+    if (m) {
+      appendBookCard(m[1], m[2], Math.max(1, Math.min(6, Number(m[3]) || 2)), m[4] === "1");
     }
   }
 
@@ -151,7 +232,7 @@
       })
       .then(function (res) {
         var reply = (res.data && res.data.reply) || "I could not reach the desk just now. Please try once more.";
-        pending.textContent = reply;
+        renderBotReply(pending, reply);
         if (res.data && res.data.session_id) sessionId = res.data.session_id;
         history.push({ role: "assistant", content: reply });
       })

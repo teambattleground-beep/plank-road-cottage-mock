@@ -1402,11 +1402,12 @@
                 <span>Estimated Stay</span>
                 <b id="est-total">$0</b>
               </div>
-              <p class="ledger-deposit" id="est-deposit" hidden>Separate refundable pet deposit: <strong>$50</strong> collected with booking, returned within 2 days of checkout if the room is fine.</p>
+              <p class="ledger-deposit" id="est-deposit" hidden>Separate refundable pet deposit: <strong>$50</strong> included at checkout, returned within 2 days of checkout if the room is fine.</p>
               <p class="ledger-warn" id="est-warn" hidden></p>
-              <p class="ledger-honest">Whole house per night with no separate cleaning fee or house deposit. Two nights is the usual minimum. Stays are not booked until Baedra confirms.</p>
-              <div style="margin-top:16px">
-                <button class="btn btn--primary" type="submit" id="inq-submit" style="width:100%">Send Inquiry</button>
+              <p class="ledger-honest">Whole house per night with no separate cleaning fee or house deposit. Two nights is the usual minimum. Cancellation: full refund up to 7 days before check-in; non-refundable within 7 days. Paid directly to Baedra Properties LLC via Stripe.</p>
+              <div style="margin-top:16px;display:grid;gap:10px">
+                <button class="btn btn--primary" type="button" id="book-pay-btn" style="width:100%">Book &amp; Pay Now</button>
+                <button class="btn btn--secondary" type="submit" id="inq-submit" style="width:100%">Send Inquiry Only</button>
               </div>
               <div class="inq-status" id="inq-status" role="status" aria-live="polite" hidden></div>
               <button class="inq-chat-link" type="button" id="est-ask-btn">Have a quick question first? Ask the Cottage Desk</button>
@@ -1431,6 +1432,7 @@
   <script>
     (function () {
       var INQUIRY_API = "https://naka-chat-api.onrender.com/inquiry";
+      var CHECKOUT_API = "https://naka-chat-api.onrender.com/checkout";
       var CLIENT_ID = "plank-road-cottage";
 
       /* Mobile navigation drawer */
@@ -1545,6 +1547,7 @@
       var depositEl = document.getElementById("est-deposit");
       var warnEl = document.getElementById("est-warn");
       var submitBtn = document.getElementById("inq-submit");
+      var bookPayBtn = document.getElementById("book-pay-btn");
       var statusEl = document.getElementById("inq-status");
       var askBtn = document.getElementById("est-ask-btn");
 
@@ -1786,6 +1789,24 @@
         statusEl.hidden = !text;
       }
 
+      try {
+        var qs = new URLSearchParams(window.location.search);
+        if (qs.get("booked") === "1") {
+          var bIn = qs.get("checkin") || "";
+          var bOut = qs.get("checkout") || "";
+          setStatus(
+            "ok",
+            "Booking confirmed" + (bIn && bOut ? " for " + bIn + " to " + bOut : "") +
+              "! Your payment to Baedra Properties LLC went through, your dates are locked on the calendar, and Stripe has emailed your receipt."
+          );
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState({}, "", window.location.pathname + "#inquire");
+          }
+        } else if (qs.get("cancelled") === "1") {
+          setStatus("busy", "Checkout was cancelled—your card was not charged. Pick your dates whenever you're ready.");
+        }
+      } catch (_e) {}
+
       function recalc() {
         var dIn = parseLocal(inEl.value);
         var dOut = parseLocal(outEl.value);
@@ -1869,10 +1890,7 @@
         openDesk(lastSummary);
       });
 
-      formEl.addEventListener("submit", function (event) {
-        event.preventDefault();
-        if (sending) return;
-
+      function validateGuestFields() {
         var dIn = parseLocal(inEl.value);
         var dOut = parseLocal(outEl.value);
         var name = (nameEl.value || "").trim();
@@ -1883,26 +1901,105 @@
         if (!dIn || !dOut || dOut <= dIn) {
           setStatus("err", "Please select check-in and check-out dates on the calendar.");
           document.getElementById("stay-cal").scrollIntoView({ behavior: "smooth", block: "center" });
-          return;
+          return null;
         }
         if (!rangeIsOpen(dIn, dOut)) {
           setStatus("err", "One or more of those nights are already booked. Please choose open dates.");
           document.getElementById("stay-cal").scrollIntoView({ behavior: "smooth", block: "center" });
-          return;
+          return null;
         }
         if (!name) {
-          setStatus("err", "Please enter your name so Baedra knows who to reply to.");
+          setStatus("err", "Please enter your name first.");
           nameEl.focus();
-          return;
+          return null;
         }
         if (!email || email.indexOf("@") === -1 || email.split("@").pop().indexOf(".") === -1) {
-          setStatus("err", "Please enter a valid email address so Baedra can reply.");
+          setStatus("err", "Please enter a valid email address for your receipt and confirmation.");
           emailEl.focus();
-          return;
+          return null;
         }
+        return { dIn: dIn, dOut: dOut, name: name, email: email, phone: phone, note: note };
+      }
+
+      if (bookPayBtn) {
+        bookPayBtn.addEventListener("click", function () {
+          if (sending) return;
+          var vals = validateGuestFields();
+          if (!vals) return;
+
+          sending = true;
+          bookPayBtn.disabled = true;
+          submitBtn.disabled = true;
+          bookPayBtn.textContent = "Opening Stripe Checkout…";
+          setStatus("busy", "Checking live calendar & opening secure Stripe Checkout…");
+
+          var slowTimer = setTimeout(function () {
+            if (sending) {
+              setStatus("busy", "Waking up the booking desk—first request can take up to 30 seconds…");
+            }
+          }, 4500);
+
+          fetch(CHECKOUT_API, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              client_id: CLIENT_ID,
+              name: vals.name,
+              email: vals.email,
+              phone: vals.phone,
+              checkin: inEl.value,
+              checkout: outEl.value,
+              guests: Number(guestsEl.value || 2),
+              has_pet: !!petEl.checked,
+              pet_count: petEl.checked ? Number(petCountEl.value || 1) : 0,
+              message: vals.note,
+              source: "web",
+              honey: (hpEl.value || "").trim()
+            })
+          })
+            .then(function (r) {
+              return r.json().catch(function () { return {}; }).then(function (data) {
+                return { ok: r.ok && data && data.ok && data.checkout_url, data: data };
+              });
+            })
+            .then(function (res) {
+              if (!res.ok) {
+                var msg = (res.data && res.data.detail) || "Could not open Stripe Checkout just now. Please try again or send an inquiry.";
+                setStatus("err", msg);
+                sending = false;
+                bookPayBtn.disabled = false;
+                submitBtn.disabled = false;
+                bookPayBtn.textContent = "Book & Pay Now";
+                return;
+              }
+              window.location.href = res.data.checkout_url;
+            })
+            .catch(function () {
+              setStatus("err", "The booking desk is waking up or temporarily unreachable. Please tap Book & Pay Now once more.");
+              sending = false;
+              bookPayBtn.disabled = false;
+              submitBtn.disabled = false;
+              bookPayBtn.textContent = "Book & Pay Now";
+            })
+            .finally(function () {
+              clearTimeout(slowTimer);
+            });
+        });
+      }
+
+      formEl.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (sending) return;
+        var vals = validateGuestFields();
+        if (!vals) return;
+        var name = vals.name;
+        var email = vals.email;
+        var phone = vals.phone;
+        var note = vals.note;
 
         sending = true;
         submitBtn.disabled = true;
+        if (bookPayBtn) bookPayBtn.disabled = true;
         submitBtn.textContent = "Sending…";
         setStatus("busy", "Sending your inquiry…");
 
@@ -1954,13 +2051,14 @@
             clearTimeout(slowTimer);
             sending = false;
             submitBtn.disabled = false;
-            submitBtn.textContent = "Send Inquiry";
+            if (bookPayBtn) bookPayBtn.disabled = false;
+            submitBtn.textContent = "Send Inquiry Only";
           });
       });
 
       recalc();
     })();
   </script>
-  <script src="cottage-chat.js?v=4"></script>
+  <script src="cottage-chat.js?v=5"></script>
 </body>
 </html>
