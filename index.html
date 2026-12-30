@@ -1864,9 +1864,18 @@
           var pLabel = pCount === 1 ? "1 pet" : pCount + " pets";
           html += '<div class="ledger-line ledger-line--pet"><span>Pet fee (' + pLabel + ', flat once per stay)</span><span>+$25</span></div>';
         }
+        var vaTax = nights < 90 ? Math.round(total * 5.3) / 100 : 0;
+        var localTax = nights <= 30 ? Math.round(total * 8.0) / 100 : 0;
+        var grandTotal = total + vaTax + localTax;
+        if (vaTax > 0) {
+          html += '<div class="ledger-line"><span>VA sales tax (5.3%)</span><span>$' + vaTax.toFixed(2) + '</span></div>';
+        }
+        if (localTax > 0) {
+          html += '<div class="ledger-line"><span>Farmville lodging tax (8%)</span><span>$' + localTax.toFixed(2) + '</span></div>';
+        }
         linesEl.innerHTML = html;
-        totalEl.textContent = "$" + total;
-        lastTotal = "$" + total + (hasPet ? " (+$50 refundable pet deposit)" : "");
+        totalEl.textContent = "$" + grandTotal.toFixed(2);
+        lastTotal = "$" + grandTotal.toFixed(2) + " (incl. 13.3% VA & Farmville tax" + (hasPet ? "; +$50 untaxed refundable pet deposit" : "") + ")";
 
         if (singleNight) {
           warnEl.textContent = "Two nights is the usual minimum. A one-night stay, if approved by Baedra, uses the Friday price.";
