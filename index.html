@@ -617,6 +617,190 @@
     @media (min-width: 460px) {
       .inq-row-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
+
+    /* Interactive Availability Calendar Picker */
+    .cal-box {
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: var(--ivory);
+      padding: 14px 12px 12px;
+    }
+    .cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .cal-month {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 23px;
+      font-weight: 500;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+    .cal-nav {
+      min-width: 38px;
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 16px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .cal-nav:hover:not(:disabled) {
+      border-color: var(--ink);
+    }
+    .cal-nav:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+    .cal-dow,
+    .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .cal-dow span {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding-bottom: 4px;
+    }
+    .cal-day {
+      min-width: 0;
+      min-height: 40px;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Jost", sans-serif;
+      font-size: 14px;
+      font-variant-numeric: lining-nums;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .cal-day:hover:not(:disabled) {
+      border-color: var(--shutter);
+    }
+    .cal-day--blank {
+      background: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+    .cal-day--past {
+      background: transparent;
+      color: rgba(108, 99, 91, 0.42);
+      cursor: not-allowed;
+    }
+    .cal-day--booked {
+      background: #dfd8cc;
+      color: #8f867d;
+      text-decoration: line-through;
+      cursor: not-allowed;
+      border-color: rgba(28, 22, 18, 0.08);
+    }
+    .cal-day--checkout-only {
+      background: linear-gradient(135deg, var(--paper) 49%, #dfd8cc 51%);
+      color: var(--ink);
+      border-color: rgba(47, 71, 57, 0.45);
+      cursor: pointer;
+    }
+    .cal-day--range {
+      background: rgba(47, 71, 57, 0.16);
+      color: var(--ink);
+    }
+    .cal-day--selected {
+      background: var(--shutter);
+      color: var(--ivory);
+      font-weight: 500;
+      border-color: var(--shutter);
+    }
+    .cal-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .cal-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .cal-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .cal-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      display: inline-block;
+      border: 1px solid rgba(28, 22, 18, 0.18);
+    }
+    .cal-swatch--open { background: var(--paper); }
+    .cal-swatch--booked { background: #dfd8cc; }
+    .cal-swatch--sel { background: var(--shutter); border-color: var(--shutter); }
+    .cal-selected-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .cal-pill {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 7px 10px;
+      min-width: 0;
+    }
+    .cal-pill small {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .cal-pill b {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cal-clear {
+      border: 0;
+      background: none;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 8px 4px;
+      min-height: 40px;
+    }
+    .cal-clear:hover { color: var(--ink); }
     .field { min-width: 0; }
     .field label {
       display: block;
@@ -1119,15 +1303,34 @@
         <h2>Inquire</h2>
         <form class="inquiry-card" id="inquiry-form" novalidate>
           <div class="inq-fields">
-            <div class="inq-row-2">
-              <div class="field">
-                <label for="est-in">Check-in</label>
-                <input id="est-in" name="checkin" type="date" required>
+            <div class="field">
+              <label>Select Dates (Booked Nights Greyed Out)</label>
+              <div class="cal-box" id="stay-cal" aria-label="Availability calendar">
+                <div class="cal-head">
+                  <button class="cal-nav" type="button" id="cal-prev" aria-label="Previous month">&lsaquo;</button>
+                  <div class="cal-month" id="cal-month-label">January 2027</div>
+                  <button class="cal-nav" type="button" id="cal-next" aria-label="Next month">&rsaquo;</button>
+                </div>
+                <div class="cal-dow" aria-hidden="true">
+                  <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                </div>
+                <div class="cal-days" id="cal-days" role="grid"></div>
+                <div class="cal-foot">
+                  <div class="cal-legend">
+                    <span><i class="cal-swatch cal-swatch--open"></i>Available</span>
+                    <span><i class="cal-swatch cal-swatch--booked"></i>Booked</span>
+                    <span><i class="cal-swatch cal-swatch--sel"></i>Selected</span>
+                  </div>
+                  <span id="cal-sync-note">Checking live calendar…</span>
+                </div>
               </div>
-              <div class="field">
-                <label for="est-out">Check-out</label>
-                <input id="est-out" name="checkout" type="date" required>
+              <div class="cal-selected-bar">
+                <div class="cal-pill"><small>Check-in (4 p.m.)</small><b id="cal-in-text">—</b></div>
+                <div class="cal-pill"><small>Check-out (11 a.m.)</small><b id="cal-out-text">—</b></div>
+                <button class="cal-clear" type="button" id="cal-clear">Clear</button>
               </div>
+              <input id="est-in" name="checkin" type="hidden">
+              <input id="est-out" name="checkout" type="hidden">
             </div>
 
             <div class="field">
@@ -1311,10 +1514,19 @@
         sub.textContent = "Current rate (Sun–Thu / Fri–Sat)" + extra;
       })(base);
 
-      /* Stay Estimator + Working Inquiry Form */
+      /* Stay Estimator + Live Synced Calendar + Working Inquiry Form */
+      var BOOKED_API = "https://naka-chat-api.onrender.com/stays/booked?client_id=" + CLIENT_ID;
       var formEl = document.getElementById("inquiry-form");
       var inEl = document.getElementById("est-in");
       var outEl = document.getElementById("est-out");
+      var calDaysEl = document.getElementById("cal-days");
+      var calMonthEl = document.getElementById("cal-month-label");
+      var calPrevBtn = document.getElementById("cal-prev");
+      var calNextBtn = document.getElementById("cal-next");
+      var calSyncEl = document.getElementById("cal-sync-note");
+      var calInText = document.getElementById("cal-in-text");
+      var calOutText = document.getElementById("cal-out-text");
+      var calClearBtn = document.getElementById("cal-clear");
       var guestsEl = document.getElementById("est-guests");
       var petEl = document.getElementById("est-pet");
       var petCountWrap = document.getElementById("est-pet-count-wrap");
@@ -1338,6 +1550,12 @@
         var day = String(d.getDate()).padStart(2, "0");
         return y + "-" + m + "-" + day;
       }
+      function fmtShort(iso) {
+        var d = parseLocal(iso);
+        if (!d) return "—";
+        var mos = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        return mos[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
+      }
       function parseLocal(s) {
         if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
         var p = s.split("-");
@@ -1347,15 +1565,185 @@
         return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
       }
 
-      /* Default to upcoming Friday -> Sunday */
-      var daysToFri = (5 - base.getDay() + 7) % 7;
-      if (daysToFri === 0) daysToFri = 7;
-      var defIn = addDays(base, daysToFri);
-      var defOut = addDays(defIn, 2);
-      inEl.min = fmtISO(base);
-      outEl.min = fmtISO(addDays(base, 1));
-      inEl.value = fmtISO(defIn);
-      outEl.value = fmtISO(defOut);
+      var bookedSet = {};
+      var todayISO = fmtISO(base);
+      var viewYear = base.getFullYear();
+      var viewMonth = base.getMonth();
+      var maxMonthDate = new Date(base.getFullYear(), base.getMonth() + 12, 1);
+      var userPicked = false;
+
+      function rangeIsOpen(dIn, dOut) {
+        if (!dIn || !dOut || dOut <= dIn) return false;
+        var cur = new Date(dIn.getFullYear(), dIn.getMonth(), dIn.getDate());
+        while (cur < dOut) {
+          if (bookedSet[fmtISO(cur)]) return false;
+          cur = addDays(cur, 1);
+        }
+        return true;
+      }
+
+      function firstBookedAfter(dIn) {
+        var cur = addDays(dIn, 1);
+        for (var i = 0; i < 65; i++) {
+          var iso = fmtISO(cur);
+          if (bookedSet[iso]) return iso;
+          cur = addDays(cur, 1);
+        }
+        return null;
+      }
+
+      function pickDefaultWeekend() {
+        var daysToFri = (5 - base.getDay() + 7) % 7;
+        if (daysToFri === 0) daysToFri = 7;
+        for (var w = 0; w < 26; w++) {
+          var fri = addDays(base, daysToFri + w * 7);
+          var sun = addDays(fri, 2);
+          if (rangeIsOpen(fri, sun)) {
+            inEl.value = fmtISO(fri);
+            outEl.value = fmtISO(sun);
+            viewYear = fri.getFullYear();
+            viewMonth = fri.getMonth();
+            return;
+          }
+        }
+        inEl.value = "";
+        outEl.value = "";
+      }
+
+      function renderCalendar() {
+        var monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        calMonthEl.textContent = monthNames[viewMonth] + " " + viewYear;
+        calPrevBtn.disabled = (viewYear === base.getFullYear() && viewMonth === base.getMonth());
+        calNextBtn.disabled = (viewYear > maxMonthDate.getFullYear() || (viewYear === maxMonthDate.getFullYear() && viewMonth >= maxMonthDate.getMonth()));
+
+        var firstDow = new Date(viewYear, viewMonth, 1).getDay();
+        var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        var selIn = inEl.value || "";
+        var selOut = outEl.value || "";
+        var pickingOut = !!(selIn && !selOut);
+        var selInDate = parseLocal(selIn);
+        var nextBookedIso = pickingOut && selInDate ? firstBookedAfter(selInDate) : null;
+
+        calInText.textContent = selIn ? fmtShort(selIn) : "Tap start date";
+        calOutText.textContent = selOut ? fmtShort(selOut) : (pickingOut ? "Tap end date" : "—");
+
+        var frag = document.createDocumentFragment();
+        for (var b = 0; b < firstDow; b++) {
+          var sp = document.createElement("span");
+          sp.className = "cal-day cal-day--blank";
+          frag.appendChild(sp);
+        }
+
+        for (var day = 1; day <= daysInMonth; day++) {
+          var d = new Date(viewYear, viewMonth, day);
+          var iso = fmtISO(d);
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = String(day);
+          btn.setAttribute("data-iso", iso);
+
+          var isPast = iso < todayISO;
+          var isBooked = !!bookedSet[iso];
+          var isSelected = (iso === selIn || iso === selOut);
+          var isInRange = !!(selIn && selOut && iso > selIn && iso < selOut);
+          var allowAsCheckout = !!(pickingOut && !isPast && iso > selIn && isBooked && iso === nextBookedIso);
+          var beyondBlocked = !!(pickingOut && nextBookedIso && iso > nextBookedIso);
+
+          if (isPast) {
+            btn.className = "cal-day cal-day--past";
+            btn.disabled = true;
+            btn.setAttribute("aria-disabled", "true");
+          } else if (isSelected) {
+            btn.className = "cal-day cal-day--selected";
+            btn.setAttribute("aria-pressed", "true");
+          } else if (isInRange) {
+            btn.className = "cal-day cal-day--range";
+          } else if (allowAsCheckout) {
+            btn.className = "cal-day cal-day--checkout-only";
+            btn.title = "Available for 11 a.m. check-out";
+          } else if (isBooked || beyondBlocked) {
+            btn.className = "cal-day cal-day--booked";
+            btn.disabled = true;
+            btn.setAttribute("aria-disabled", "true");
+            btn.title = isBooked ? "Already booked" : "Unavailable across booked dates";
+          } else {
+            btn.className = "cal-day";
+          }
+
+          btn.addEventListener("click", (function (clickedIso, canCheckoutOnly) {
+            return function () {
+              userPicked = true;
+              setStatus("", "");
+              var curIn = inEl.value || "";
+              var curOut = outEl.value || "";
+              if (!curIn || curOut || clickedIso <= curIn) {
+                if (canCheckoutOnly) return;
+                inEl.value = clickedIso;
+                outEl.value = "";
+              } else {
+                var d0 = parseLocal(curIn);
+                var d1 = parseLocal(clickedIso);
+                if (!rangeIsOpen(d0, d1)) {
+                  setStatus("err", "Those dates cross an already-booked night. Please choose open dates.");
+                  return;
+                }
+                outEl.value = clickedIso;
+              }
+              renderCalendar();
+              recalc();
+            };
+          })(iso, allowAsCheckout));
+
+          frag.appendChild(btn);
+        }
+
+        calDaysEl.innerHTML = "";
+        calDaysEl.appendChild(frag);
+      }
+
+      calPrevBtn.addEventListener("click", function () {
+        if (viewMonth === 0) { viewMonth = 11; viewYear -= 1; } else { viewMonth -= 1; }
+        renderCalendar();
+      });
+      calNextBtn.addEventListener("click", function () {
+        if (viewMonth === 11) { viewMonth = 0; viewYear += 1; } else { viewMonth += 1; }
+        renderCalendar();
+      });
+      calClearBtn.addEventListener("click", function () {
+        userPicked = true;
+        inEl.value = "";
+        outEl.value = "";
+        setStatus("", "");
+        renderCalendar();
+        recalc();
+      });
+
+      pickDefaultWeekend();
+      renderCalendar();
+
+      /* Fetch live booked nights from Google Calendar via naka-chat-api */
+      fetch(BOOKED_API)
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (!data || !data.ok) throw new Error("unavailable");
+          bookedSet = {};
+          (data.booked_nights || []).forEach(function (iso) { bookedSet[iso] = true; });
+          if (data.today) todayISO = data.today;
+          if (!userPicked) {
+            var curIn = parseLocal(inEl.value);
+            var curOut = parseLocal(outEl.value);
+            if (!rangeIsOpen(curIn, curOut)) {
+              pickDefaultWeekend();
+            }
+          }
+          var cnt = Object.keys(bookedSet).length;
+          calSyncEl.textContent = cnt ? ("Live calendar · " + cnt + (cnt === 1 ? " booked night" : " booked nights")) : "Live calendar synced";
+          renderCalendar();
+          recalc();
+        })
+        .catch(function () {
+          calSyncEl.textContent = "Dates confirmed by Baedra";
+        });
 
       function nightPrice(d, forceFriday) {
         var y = d.getFullYear();
@@ -1469,18 +1857,6 @@
         lastSummary = "Hi, I'm looking at " + inEl.value + " to " + outEl.value + " (" + nights + (nights === 1 ? " night" : " nights") + ") for " + g + (Number(g) === 1 ? " guest" : " guests") + petText + ". Estimated stay is $" + total + ". What else should I know?";
       }
 
-      inEl.addEventListener("change", function () {
-        var dIn = parseLocal(inEl.value);
-        var dOut = parseLocal(outEl.value);
-        if (dIn) {
-          outEl.min = fmtISO(addDays(dIn, 1));
-          if (!dOut || dOut <= dIn) {
-            outEl.value = fmtISO(addDays(dIn, 2));
-          }
-        }
-        recalc();
-      });
-      outEl.addEventListener("change", recalc);
       guestsEl.addEventListener("change", recalc);
       petEl.addEventListener("change", recalc);
       petCountEl.addEventListener("change", recalc);
@@ -1501,8 +1877,13 @@
         var note = (noteEl.value || "").trim();
 
         if (!dIn || !dOut || dOut <= dIn) {
-          setStatus("err", "Please select a check-out date after your check-in date.");
-          outEl.focus();
+          setStatus("err", "Please select check-in and check-out dates on the calendar.");
+          document.getElementById("stay-cal").scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+        if (!rangeIsOpen(dIn, dOut)) {
+          setStatus("err", "One or more of those nights are already booked. Please choose open dates.");
+          document.getElementById("stay-cal").scrollIntoView({ behavior: "smooth", block: "center" });
           return;
         }
         if (!name) {
